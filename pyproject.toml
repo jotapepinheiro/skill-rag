@@ -13,6 +13,7 @@ dependencies = [
   "fastapi>=0.116.0",
   "httpx>=0.28.0",
   "jinja2>=3.1.0",
+  "mcp>=1.2.0",
   "openai>=1.79.0",
   "python-multipart>=0.0.20",
   "pgvector>=0.3.5",
@@ -22,6 +23,9 @@ dependencies = [
   "sqlalchemy>=2.0.36",
   "uvicorn[standard]>=0.34.0"
 ]
+
+[project.scripts]
+skill-rag-mcp = "app.mcp.__main__:main"
 
 [project.optional-dependencies]
 dev = [

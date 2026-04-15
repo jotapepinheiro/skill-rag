@@ -37,6 +37,10 @@ class Settings(BaseSettings):
 
     celery_task_always_eager: bool = Field(default=False)
 
+    mcp_enabled: bool = True
+    mcp_sufficient_min_results: int = 2
+    mcp_sufficient_min_score: float = 0.5
+
     @field_validator("database_url", mode="before")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
