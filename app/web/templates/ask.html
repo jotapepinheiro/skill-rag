@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Ask · SkillRAG{% endblock %}
+{% block content %}
+<h2>Ask Skill</h2>
+<p class="muted">Consulta o endpoint <code>/v1/skills/{skill_id}/ask</code> — resposta gerada pelo LLM com contexto RAG.</p>
+
+<form hx-post="/ui/ask" hx-target="#answer" hx-indicator="#spin" hx-swap="innerHTML">
+  <div class="grid">
+    <input name="skill_id" placeholder="skill_id" value="{{ skill_id or 'documentacao-produto' }}" required />
+    <input name="top_k" type="number" min="1" max="20" value="{{ top_k or 5 }}" style="max-width: 7rem" />
+  </div>
+  <textarea name="query" rows="3" placeholder="Pergunta" required>{{ query or '' }}</textarea>
+  <button type="submit">Perguntar</button>
+</form>
+
+<progress id="spin" class="htmx-indicator"></progress>
+
+<div id="answer">
+  {% if answer is defined %}{% include "_ask_answer.html" %}{% endif %}
+</div>
+{% endblock %}

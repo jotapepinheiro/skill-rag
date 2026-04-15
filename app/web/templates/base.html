@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}SkillRAG{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    :root { --pico-font-size: 90%; }
+    main.container { padding-top: 1rem; padding-bottom: 3rem; }
+    nav.top { border-bottom: 1px solid var(--pico-muted-border-color); margin-bottom: 1.5rem; }
+    nav.top ul { margin-bottom: 0; }
+    .muted { color: var(--pico-muted-color); font-size: 0.85rem; }
+    .chip { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 0.5rem;
+            background: var(--pico-muted-border-color); font-size: 0.75rem; }
+    .chip.ok { background: #d1fae5; color: #065f46; }
+    .chip.warn { background: #fef3c7; color: #92400e; }
+    .chip.err { background: #fee2e2; color: #991b1b; }
+    .chip.info { background: #dbeafe; color: #1e40af; }
+    pre.chunk { background: var(--pico-code-background-color); padding: 0.75rem;
+                white-space: pre-wrap; word-break: break-word; font-size: 0.8rem;
+                max-height: 24rem; overflow-y: auto; }
+    .result-card { border: 1px solid var(--pico-muted-border-color);
+                   padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; }
+    .result-card .score { float: right; }
+    table.compact td, table.compact th { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+    .flex { display: flex; gap: 1rem; align-items: center; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                  gap: 1rem; margin-bottom: 1.5rem; }
+    .card-metric { text-align: center; padding: 1rem; border: 1px solid var(--pico-muted-border-color);
+                   border-radius: 0.5rem; }
+    .card-metric strong { font-size: 1.75rem; display: block; }
+  </style>
+</head>
+<body>
+  <nav class="top container">
+    <ul>
+      <li><strong>SkillRAG</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/ui/">Dashboard</a></li>
+      <li><a href="/ui/search">Busca</a></li>
+      <li><a href="/ui/ask">Ask Skill</a></li>
+      <li><a href="/ui/ingest">Ingestão</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

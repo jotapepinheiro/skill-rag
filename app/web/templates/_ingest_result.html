@@ -1,0 +1,9 @@
+<div class="flex" style="margin-top:0.75rem">
+  <span class="chip ok">{{ result.queued_jobs }} enfileirados</span>
+  <span class="chip warn">{{ result.skipped }} ignorados</span>
+</div>
+{% if result.job_ids %}
+<p class="muted">jobs:
+  {% for jid in result.job_ids %}<code>{{ jid[:8] }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}

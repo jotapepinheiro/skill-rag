@@ -1,0 +1,18 @@
+<article>
+  <header><strong>Resposta</strong></header>
+  <div style="white-space: pre-wrap">{{ answer }}</div>
+</article>
+
+{% if citations %}
+<article>
+  <header><strong>Citações</strong> <span class="muted">({{ citations|length }})</span></header>
+  <ul>
+    {% for c in citations %}
+    <li>
+      <span class="chip info">score {{ "%.3f"|format(c.score) }}</span>
+      {{ c.source_uri or c.content_path }}
+    </li>
+    {% endfor %}
+  </ul>
+</article>
+{% endif %}

@@ -1,0 +1,16 @@
+{% if results %}
+<p class="muted">{{ results|length }} resultado(s) para <strong>{{ query }}</strong></p>
+{% for r in results %}
+<article class="result-card">
+  <header>
+    <span class="score chip info">score {{ "%.3f"|format(r.score) }}</span>
+    <strong>{{ r.source_type }}</strong>
+    <span class="muted"> · <a href="/ui/documents/{{ r.document_id }}">doc {{ r.document_id[:8] }}</a></span>
+    {% if r.source_uri %}<div class="muted"><small>{{ r.source_uri|truncate(100) }}</small></div>{% endif %}
+  </header>
+  <pre class="chunk">{{ r.content }}</pre>
+</article>
+{% endfor %}
+{% else %}
+<p class="muted">Nenhum resultado encontrado.</p>
+{% endif %}

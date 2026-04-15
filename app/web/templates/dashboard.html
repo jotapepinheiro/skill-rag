@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SkillRAG{% endblock %}
+{% block content %}
+<hgroup>
+  <h2>Dashboard</h2>
+  <p class="muted">Visão geral dos documentos e jobs indexados.</p>
+</hgroup>
+
+<div class="grid-cards">
+  <div class="card-metric"><strong>{{ metrics.documents_total }}</strong>documentos</div>
+  <div class="card-metric"><strong>{{ metrics.chunks_total }}</strong>chunks</div>
+  <div class="card-metric"><strong>{{ metrics.jobs_pending + metrics.jobs_processing }}</strong>jobs ativos</div>
+  <div class="card-metric"><strong>{{ metrics.jobs_failed }}</strong>jobs falhos</div>
+</div>
+
+<article>
+  <header class="flex">
+    <strong>Últimos documentos</strong>
+    <span class="muted">{{ docs|length }} mostrados</span>
+  </header>
+  <table class="compact">
+    <thead><tr><th>id</th><th>fonte</th><th>status</th><th>origem</th><th></th></tr></thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td><code>{{ d.id[:8] }}</code></td>
+        <td>{{ d.source_type }}</td>
+        <td>
+          {% if d.status == 'completed' %}<span class="chip ok">{{ d.status }}</span>
+          {% elif d.status == 'failed' %}<span class="chip err">{{ d.status }}</span>
+          {% elif d.status == 'processing' %}<span class="chip info">{{ d.status }}</span>
+          {% else %}<span class="chip warn">{{ d.status }}</span>{% endif %}
+        </td>
+        <td class="muted">{{ (d.source_uri or d.content_path)|truncate(70) }}</td>
+        <td><a href="/ui/documents/{{ d.id }}" role="button" class="secondary outline">preview</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</article>
+
+<article>
+  <header><strong>Últimos jobs</strong></header>
+  <table class="compact">
+    <thead><tr><th>id</th><th>trigger</th><th>status</th><th>erro</th></tr></thead>
+    <tbody>
+      {% for j in jobs %}
+      <tr>
+        <td><code>{{ j.id[:8] }}</code></td>
+        <td>{{ j.trigger_type }}</td>
+        <td>
+          {% if j.status == 'completed' %}<span class="chip ok">{{ j.status }}</span>
+          {% elif j.status == 'failed' %}<span class="chip err">{{ j.status }}</span>
+          {% elif j.status == 'processing' %}<span class="chip info">{{ j.status }}</span>
+          {% else %}<span class="chip warn">{{ j.status }}</span>{% endif %}
+        </td>
+        <td class="muted">{{ (j.error or '')|truncate(80) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</article>
+{% endblock %}

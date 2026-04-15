@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ingestão · SkillRAG{% endblock %}
+{% block content %}
+<h2>Ingestão</h2>
+
+<article>
+  <header><strong>Scan da pasta <code>content/</code></strong></header>
+  <p class="muted">Varre todos os <code>.md</code> e enfileira novos/alterados.</p>
+  <div class="grid">
+    <button hx-post="/ui/ingest/scan" hx-target="#scan-result" hx-indicator="#s1">Scan normal</button>
+    <button hx-post="/ui/ingest/scan?force=1" hx-target="#scan-result" hx-indicator="#s1" class="secondary">Forçar reindex</button>
+  </div>
+  <progress id="s1" class="htmx-indicator"></progress>
+  <div id="scan-result"></div>
+</article>
+
+<article>
+  <header><strong>Ingestão manual por URL (Firecrawl)</strong></header>
+  <form hx-post="/ui/ingest/manual" hx-target="#manual-result" hx-indicator="#s2">
+    <input name="url" type="url" placeholder="https://..." required />
+    <button type="submit">Ingerir URL</button>
+  </form>
+  <progress id="s2" class="htmx-indicator"></progress>
+  <div id="manual-result"></div>
+</article>
+{% endblock %}

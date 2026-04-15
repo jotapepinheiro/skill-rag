@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Documento · SkillRAG{% endblock %}
+{% block content %}
+<hgroup>
+  <h2>Preview do documento</h2>
+  <p class="muted"><code>{{ doc.document_id }}</code> · {{ doc.source_type }}</p>
+</hgroup>
+
+<article>
+  <header>
+    <div class="flex">
+      <span class="chip info">raw {{ doc.raw_chars }} chars</span>
+      <span class="chip ok">cleaned {{ doc.cleaned_chars }} chars</span>
+      {% if doc.raw_chars %}
+      <span class="muted">{{ 100 - (doc.cleaned_chars * 100 // doc.raw_chars) }}% redução</span>
+      {% endif %}
+      {% if doc.source_uri %}<a href="{{ doc.source_uri }}" target="_blank" rel="noopener">ver fonte</a>{% endif %}
+    </div>
+  </header>
+
+  <details open>
+    <summary><strong>Texto limpo</strong> (pré-chunking)</summary>
+    <pre class="chunk">{{ doc.cleaned }}</pre>
+  </details>
+
+  {% if doc.chunks %}
+  <details>
+    <summary><strong>Chunks indexados</strong> ({{ doc.chunk_count }})</summary>
+    {% for c in doc.chunks %}
+    <article class="result-card">
+      <header>
+        <span class="chip info">#{{ c.index }}</span>
+        <span class="muted">{{ c.length }} chars</span>
+      </header>
+      <pre class="chunk">{{ c.text }}</pre>
+    </article>
+    {% endfor %}
+  </details>
+  {% else %}
+  <p><a href="?include_chunks=1" role="button" class="secondary outline">Ver chunks</a></p>
+  {% endif %}
+</article>
+{% endblock %}

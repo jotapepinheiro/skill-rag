@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Busca · SkillRAG{% endblock %}
+{% block content %}
+<h2>Busca semântica</h2>
+
+<form hx-post="/ui/search" hx-target="#results" hx-indicator="#spin" hx-swap="innerHTML">
+  <div class="grid">
+    <input name="query" placeholder="Sua pergunta ou termo" required autofocus value="{{ query or '' }}" />
+    <input name="top_k" type="number" min="1" max="30" value="{{ top_k or 5 }}" style="max-width: 7rem" />
+    <button type="submit">Buscar</button>
+  </div>
+</form>
+
+<progress id="spin" class="htmx-indicator"></progress>
+
+<div id="results">
+  {% if results is defined %}{% include "_search_results.html" %}{% endif %}
+</div>
+{% endblock %}
