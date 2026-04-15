@@ -1,0 +1,41 @@
+services:
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DATABASE_URL: postgresql://proxydev:proxydev@postgres.proxy-dev.orb.local:5432/skillrag?schema=public
+      REDIS_URL: redis://:proxydev@redis.proxy-dev.orb.local:6379/3
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      CHAT_MODEL: ${CHAT_MODEL:-gpt-4o-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-embeddinggemma:latest}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-gemma3:1b}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      CELERY_TASK_ALWAYS_EAGER: "false"
+    volumes:
+      - ./:/app
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  worker:
+    build: .
+    command: celery -A app.tasks.celery_app.celery_app worker -l info
+    environment:
+      DATABASE_URL: postgresql://proxydev:proxydev@postgres.proxy-dev.orb.local:5432/skillrag?schema=public
+      REDIS_URL: redis://:proxydev@redis.proxy-dev.orb.local:6379/3
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      CHAT_MODEL: ${CHAT_MODEL:-gpt-4o-mini}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-embeddinggemma:latest}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-gemma3:1b}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      CELERY_TASK_ALWAYS_EAGER: "false"
+    volumes:
+      - ./:/app
+    depends_on:
+      api:
+        condition: service_started
