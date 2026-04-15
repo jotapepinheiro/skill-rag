@@ -31,8 +31,12 @@ env/
 .idea/
 *.swp
 
-# Scraped / ingested content (regenerable via Firecrawl)
-content/firecrawl/
+# Ingested content (regenerable via ingestão / Firecrawl) — mantemos os diretórios vazios
+content/*
+!content/.gitkeep
+!content/firecrawl/
+content/firecrawl/*
+!content/firecrawl/.gitkeep
 
 # Logs
 *.log

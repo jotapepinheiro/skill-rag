@@ -20,6 +20,78 @@ persistindo embeddings em PostgreSQL + pgvector.
 - `POST /v1/skills/{skill_id}/ask`
 - `GET /v1/documents`
 - `GET /v1/jobs/{job_id}`
+- `MCP` montado em `/mcp` (Streamable HTTP) quando `MCP_ENABLED=true`
+
+## Servidor MCP
+
+O skill-rag expõe um servidor MCP (Model Context Protocol) que permite a
+clientes compatíveis (ex.: Claude Code, Claude Desktop) consultar a base RAG
+como ferramentas nativas, sem precisar chamar a API HTTP manualmente.
+
+Ferramentas expostas:
+
+- `search(query, top_k=5, source_types=None)` — busca semântica bruta;
+  retorna `results` (chunks com `score`, `source_path`, `source_uri`,
+  `exact_match`), `total` e `sufficient_context`.
+- `ask(query, skill_id, top_k=5)` — busca + síntese da resposta com
+  citações, escopada por `skill_id`; retorna `answer`, `citations` e
+  `sufficient_context`.
+
+Heurística de `sufficient_context` (configurável via env):
+
+- `MCP_SUFFICIENT_MIN_RESULTS` (padrão `2`)
+- `MCP_SUFFICIENT_MIN_SCORE` (padrão `0.5`)
+
+Desligar o servidor MCP: `MCP_ENABLED=false`.
+
+### Modos de transporte
+
+1. **Streamable HTTP** (recomendado para dev local, montado no próprio FastAPI):
+
+   ```
+   http://localhost:8000/mcp/
+   ```
+
+   Exemplo de configuração em um cliente MCP HTTP:
+
+   ```json
+   {
+     "mcpServers": {
+       "skill-rag": {
+         "url": "http://localhost:8000/mcp/"
+       }
+     }
+   }
+   ```
+
+2. **stdio** (para integração local com Claude Desktop/Code sem subir a API):
+
+   ```bash
+   pip install -e .
+   skill-rag-mcp
+   ```
+
+   Configuração do cliente:
+
+   ```json
+   {
+     "mcpServers": {
+       "skill-rag": {
+         "command": "skill-rag-mcp"
+       }
+     }
+   }
+   ```
+
+### Contrato de uso pelas skills
+
+O servidor envia `instructions` para o cliente com as regras de consumo:
+
+1. Sempre consultar o RAG antes de responder.
+2. Se `sufficient_context=false`, responder com fallback transparente e
+   pedir refinamento.
+3. Nunca inventar fatos fora dos `results`/`citations` retornados.
+4. Citar em `Fontes:` os `source_path` utilizados.
 
 ## Executar com Docker
 
